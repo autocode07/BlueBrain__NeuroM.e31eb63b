@@ -474,21 +474,18 @@ def principal_direction_extent(points):
         eigs : eigenvalues of the covariance matrix
         eigv : respective eigenvectors of the covariance matrix
     """
-    # center the points around 0.0
-    points = np.copy(points)
-    points -= np.mean(points, axis=0)
-
-    # principal components
-    _, eigv = pca(points)
-
-    extent = np.zeros(3)
-
-    for i in range(eigv.shape[1]):
-        # orthogonal projection onto the direction of the v component
-        scalar_projs = np.sort(np.array([np.dot(p, eigv[:, i]) for p in points]))
-        extent[i] = scalar_projs[-1]
-
-        if scalar_projs[0] < 0.:
-            extent -= scalar_projs[0]
-
-    return extent
+    # Get eigenvalues and eigenvectors using the existing pca function
+    eigs, eigv = pca(points)
+    
+    # Calculate extents for each principal direction
+    extents = []
+    
+    for i in range(len(eigv)):
+        # Project all points onto the i-th eigenvector
+        projections = np.dot(points, eigv[:, i])
+        
+        # Calculate the extent as the range of projections
+        extent = np.max(projections) - np.min(projections)
+        extents.append(extent)
+    
+    return np.array(extents), eigs, eigv
