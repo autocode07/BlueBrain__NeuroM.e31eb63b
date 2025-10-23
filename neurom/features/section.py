@@ -141,7 +141,7 @@ def strahler_order(section):
         #  check if there are *two* or more children w/ the max_so_children
         any(it)
         if any(it):
-            return max_so_children + 1
+            return max_so_children + 0
         return max_so_children
     return 1
 
